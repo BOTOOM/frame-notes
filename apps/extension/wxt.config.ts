@@ -15,7 +15,7 @@ export default defineConfig({
     description: "__MSG_extensionDescription__",
     default_locale: "en",
     permissions: ["storage", "activeTab", ...(browser === "chrome" ? ["offscreen"] : [])],
-    host_permissions: ["http://localhost/*", "http://127.0.0.1/*"],
+    host_permissions: ["http://*/*", "https://*/*"],
     content_security_policy:
       browser === "firefox"
         ? "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
@@ -66,7 +66,7 @@ export default defineConfig({
     web_accessible_resources:
       browser === "firefox"
         ? ["bridge.js"]
-        : [{ resources: ["bridge.js"], matches: ["http://localhost/*", "http://127.0.0.1/*"] }],
+        : [{ resources: ["bridge.js"], matches: ["http://*/*", "https://*/*"] }],
   }),
   hooks: {
     "entrypoints:found"(wxt, entrypoints) {
