@@ -62,6 +62,17 @@ function projectFromHash(hash: string): string | null {
   }
 }
 
+function createNonce(): string {
+  const cryptoApi = globalThis.crypto;
+  if (typeof cryptoApi?.randomUUID === "function") return cryptoApi.randomUUID();
+  if (typeof cryptoApi?.getRandomValues === "function") {
+    const bytes = new Uint8Array(16);
+    cryptoApi.getRandomValues(bytes);
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
 function sameOriginFrame(source: MessageEventSource | null): boolean {
   if (!source || source === window) return false;
   try {
@@ -93,7 +104,7 @@ export default defineContentScript({
         return;
       }
 
-      const nonce = crypto.randomUUID();
+      const nonce = createNonce();
       let activeProject: string | null = null;
       let session: NoteSession | null = null;
       let activeUi: Awaited<ReturnType<typeof createShadowRootUi>> | null = null;
