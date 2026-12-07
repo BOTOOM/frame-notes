@@ -83,11 +83,12 @@ pnpm build
   choose **Load Temporary Add-on**, and select
   `apps/extension/.output/firefox-mv2/manifest.json`.
 
-The extension runs on local or remote Studio previews whose URL hash starts with
-`#project/<id>`, including LAN addresses such as `http://192.168.x.y:<port>/#project/<id>`.
-Because HyperFrames can run on arbitrary hosts or LAN IPs, the extension requests broad
-HTTP/HTTPS site access; it stays inactive until a `#project/` URL and a
-`hyperframes-player` element are present.
+The extension runs on local and remote Studio previews whose URL hash starts with
+`#project/<id>`. Local previews include `http://localhost:<port>/#project/<id>` and
+`http://127.0.0.1:<port>/#project/<id>`; remote previews include LAN addresses such as
+`http://192.168.x.y:<port>/#project/<id>`. Because HyperFrames can run on arbitrary
+hosts or LAN IPs, the extension requests broad HTTP/HTTPS site access; it stays inactive
+until a `#project/` URL and a `hyperframes-player` element are present.
 
 ## How to use
 
