@@ -88,7 +88,10 @@ export default defineContentScript({
   allFrames: true,
   cssInjectionMode: "ui",
   main(ctx) {
-    const startStudioIntegration = () => {
+    let studioIntegrationStarted = false;
+    const startStudioIntegration = (initialHash = location.hash) => {
+      if (studioIntegrationStarted) return;
+      studioIntegrationStarted = true;
       const isTopFrame = window === window.top;
       const actionRef: PanelActionRef = { current: null };
 
@@ -167,11 +170,11 @@ export default defineContentScript({
       ctx.addEventListener(window, "keyup", handleShortcut, { capture: true });
       ctx.addEventListener(window, "keypress", handleShortcut, { capture: true });
 
-      const reconcile = () => {
+      const reconcile = (hash?: string) => {
         if (disposed) return;
         ensureThemeObserver();
         const player = document.querySelector("hyperframes-player");
-        const project = projectFromHash(location.hash);
+        const project = projectFromHash(hash ?? location.hash);
         if (!player || !project) {
           if (activeUi || session) removeStudio();
           return;
@@ -282,8 +285,8 @@ export default defineContentScript({
         session?.setPlayerState(playerState);
       };
       ctx.addEventListener(window, "message", handlePageMessage);
-      ctx.addEventListener(window, "hashchange", reconcile);
-      ctx.addEventListener(window, "wxt:locationchange", reconcile);
+      ctx.addEventListener(window, "hashchange", () => reconcile());
+      ctx.addEventListener(window, "wxt:locationchange", (event) => reconcile(event.newUrl.hash));
 
       ctx.onInvalidated(() => {
         disposed = true;
@@ -323,7 +326,7 @@ export default defineContentScript({
       browser.runtime.onMessage.addListener(runtimeListener);
       ctx.onInvalidated(() => browser.runtime.onMessage.removeListener(runtimeListener));
 
-      const mutationObserver = new MutationObserver(reconcile);
+      const mutationObserver = new MutationObserver(() => reconcile());
       mutationObserver.observe(document, { childList: true, subtree: true });
       ctx.onInvalidated(() => mutationObserver.disconnect());
       ensureThemeObserver();
@@ -338,7 +341,7 @@ export default defineContentScript({
         () => postBridge({ kind: "command", command: "getState" }),
         () => undefined,
       );
-      reconcile();
+      reconcile(initialHash);
     };
 
     if (projectFromHash(location.hash)) {
@@ -346,13 +349,11 @@ export default defineContentScript({
       return;
     }
 
-    const activateOnProjectHash = () => {
-      if (!projectFromHash(location.hash)) return;
-      window.removeEventListener("hashchange", activateOnProjectHash);
-      window.removeEventListener("wxt:locationchange", activateOnProjectHash);
-      startStudioIntegration();
-    };
-    ctx.addEventListener(window, "hashchange", activateOnProjectHash);
-    ctx.addEventListener(window, "wxt:locationchange", activateOnProjectHash);
+    ctx.addEventListener(window, "hashchange", () => {
+      if (projectFromHash(location.hash)) startStudioIntegration();
+    });
+    ctx.addEventListener(window, "wxt:locationchange", (event) => {
+      if (projectFromHash(event.newUrl.hash)) startStudioIntegration(event.newUrl.hash);
+    });
   },
 });
