@@ -13,6 +13,7 @@ import {
   orderNotes,
   parseFps,
   parseTime,
+  playbackNoteAtTime,
   rangeDuration,
   restoreDeletedNotes,
   sortNotes,
@@ -74,6 +75,20 @@ describe("notes documents", () => {
     expect(orderNotes(input, "desc").map(({ id }) => id)).toEqual(["late", "tie-a", "tie-b"]);
     expect(input.map(({ id }) => id)).toEqual(["late", "tie-a", "tie-b"]);
     expect(orderNotes(input, "desc")).not.toBe(input);
+  });
+
+  it("finds the note under the playhead for ranges and nearby points", () => {
+    const notes = [
+      note("outer", 0, 10),
+      note("inner", 2, 4),
+      note("point", 6, null),
+      note("later", 12, 14),
+    ];
+    expect(playbackNoteAtTime(notes, 3, 30)?.id).toBe("inner");
+    expect(playbackNoteAtTime(notes, 5.5, 30)?.id).toBe("outer");
+    expect(playbackNoteAtTime(notes, 6.05, 30)?.id).toBe("point");
+    expect(playbackNoteAtTime(notes, 11, 30)).toBeNull();
+    expect(playbackNoteAtTime(notes, 13, 30)?.id).toBe("later");
   });
 
   it("restores deleted notes sorted without duplicating existing notes", () => {

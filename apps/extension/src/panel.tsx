@@ -14,6 +14,7 @@ import {
   Minus,
   Pencil,
   Plus,
+  Radio,
   Repeat,
   Square,
   Trash2,
@@ -46,10 +47,12 @@ import {
   normalizeNote,
   orderNotes,
   parseTime,
+  playbackNoteAtTime,
   restoreDeletedNotes,
   type SortOrder,
   sortNotes,
 } from "./model";
+import { NoteTooltip } from "./note-tooltip";
 import {
   clampListHeight,
   isResizeKeyAction,
@@ -109,6 +112,7 @@ interface PanelPreferences {
   minimized: boolean;
   sortOrder: SortOrder;
   listHeight?: number;
+  liveFollow?: boolean;
 }
 
 interface MarkerRect {
@@ -183,6 +187,11 @@ export function NotePanel({
     session.getLoopingRangeSnapshot,
     session.getLoopingRangeSnapshot,
   );
+  const currentTime = useSyncExternalStore(
+    session.subscribeCurrentTime,
+    session.getCurrentTimeSnapshot,
+    session.getCurrentTimeSnapshot,
+  );
   const locale = useLocale();
   const localePreference = useSyncExternalStore(
     subscribeLocale,
@@ -206,7 +215,9 @@ export function NotePanel({
   const [deleteAllDialogOpen, setDeleteAllDialogOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [hoveredNoteId, setHoveredNoteId] = useState<string | null>(null);
+  const [liveFollow, setLiveFollow] = useState(false);
   const panelRef = useRef<HTMLElement | null>(null);
+  const noteElementsRef = useRef(new Map<string, HTMLElement>());
   const notesListRef = useRef<HTMLElement | null>(null);
   const localeMenuRef = useRef<HTMLDivElement | null>(null);
   const localeToggleRef = useRef<HTMLButtonElement | null>(null);
@@ -301,6 +312,7 @@ export function NotePanel({
         );
         setMinimized(saved.minimized);
         setSortOrder(saved.sortOrder === "desc" ? "desc" : "asc");
+        setLiveFollow(saved.liveFollow === true);
       })
       .catch(() => undefined);
     return () => {
@@ -385,11 +397,13 @@ export function NotePanel({
     nextMinimized = minimized,
     nextSortOrder = sortOrder,
     nextListHeight: number | null = listHeight,
+    nextLiveFollow = liveFollow,
   ) => {
     const saved: PanelPreferences = {
       ...nextPosition,
       minimized: nextMinimized,
       sortOrder: nextSortOrder,
+      liveFollow: nextLiveFollow,
     };
     if (nextListHeight !== null) saved.listHeight = nextListHeight;
     void storage.setItem(storageKey, saved).catch(() => undefined);
@@ -598,6 +612,12 @@ export function NotePanel({
     persistPreferences(position, minimized, next);
   };
 
+  const toggleLiveFollow = () => {
+    const next = !liveFollow;
+    setLiveFollow(next);
+    persistPreferences(position, minimized, sortOrder, listHeight, next);
+  };
+
   const focusLocaleOption = (action: PanelAction) => {
     const items = Array.from(
       localeMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? [],
@@ -790,6 +810,18 @@ export function NotePanel({
     persistPreferences(position, minimized, sortOrder, resize.height);
   };
 
+  const editingNote = fields !== null;
+  const playbackNoteId = editingNote
+    ? null
+    : (playbackNoteAtTime(doc.notes, currentTime, doc.fps)?.id ?? null);
+
+  useEffect(() => {
+    if (!liveFollow || editingNote || !playbackNoteId) return;
+    noteElementsRef.current
+      .get(playbackNoteId)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [editingNote, liveFollow, playbackNoteId]);
+
   const draftStart = fields ? parseTime(fields.start, doc.fps) : null;
   const draftEnd = fields?.end.trim() ? parseTime(fields.end, doc.fps) : null;
   const syncLabel =
@@ -817,6 +849,7 @@ export function NotePanel({
         notes={doc.notes}
         activeNoteId={fields?.id ?? null}
         hoveredNoteId={hoveredNoteId}
+        playbackNoteId={playbackNoteId}
       />
       <section
         className={`fn-panel${minimized ? " fn-panel--minimized" : ""}`}
@@ -952,6 +985,16 @@ export function NotePanel({
               <div className="fn-toolbar-actions">
                 <button
                   type="button"
+                  className={`fn-icon-button fn-live-button${liveFollow ? " fn-live-button--active" : ""}`}
+                  onClick={toggleLiveFollow}
+                  aria-label={t(liveFollow ? "disableLiveFollow" : "enableLiveFollow", locale)}
+                  aria-pressed={liveFollow}
+                  title={t(liveFollow ? "disableLiveFollow" : "enableLiveFollow", locale)}
+                >
+                  <Radio size={14} strokeWidth={2} aria-hidden="true" focusable="false" />
+                </button>
+                <button
+                  type="button"
                   ref={deleteAllButtonRef}
                   className="fn-icon-button fn-delete-all"
                   onClick={() => {
@@ -1064,6 +1107,12 @@ export function NotePanel({
                   <article
                     className="fn-note"
                     key={note.id}
+                    ref={(element) => {
+                      if (element) noteElementsRef.current.set(note.id, element);
+                      else noteElementsRef.current.delete(note.id);
+                    }}
+                    data-playback-active={playbackNoteId === note.id ? "true" : undefined}
+                    aria-current={playbackNoteId === note.id ? "true" : undefined}
                     onPointerEnter={() => setHoveredNoteId(note.id)}
                     onPointerLeave={() => setHoveredNoteId(null)}
                   >
@@ -1467,6 +1516,7 @@ function Markers({ notes, session, seek }: MarkersProps) {
   );
   const [bounds, setBounds] = useState<MarkerRect | null>(null);
   const [hoveredNoteId, setHoveredNoteId] = useState<string | null>(null);
+  const [tooltip, setTooltip] = useState<{ noteId: string; x: number; y: number } | null>(null);
 
   useEffect(() => {
     let input: HTMLInputElement | null = null;
@@ -1531,6 +1581,7 @@ function Markers({ notes, session, seek }: MarkersProps) {
   }, []);
 
   if (!bounds || duration <= 0) return null;
+  const tooltipNote = tooltip ? notes.find((note) => note.id === tooltip.noteId) : null;
   const inset = Math.min(8, bounds.width / 4);
   const trackWidth = Math.max(0, bounds.width - inset * 2);
   const xFor = (time: number) => inset + Math.min(1, Math.max(0, time / duration)) * trackWidth;
@@ -1538,55 +1589,81 @@ function Markers({ notes, session, seek }: MarkersProps) {
   const flagWidth = Math.min(10, trackWidth);
 
   return (
-    <section className="fn-markers" aria-label={t("markersLabel", locale)}>
-      {sortNotes(notes).map((note) => {
-        const left = xFor(note.start);
-        const flagLeft = Math.min(
-          Math.max(bounds.left + left - flagWidth / 2, bounds.left + inset),
-          bounds.left + inset + trackWidth - flagWidth,
-        );
-        const label = note.text || formatTime(note.start);
-        const isHovered = hoveredNoteId === note.id;
-        return (
-          <div className="fn-marker-group" key={note.id}>
-            {note.end === null ? (
-              <div
-                aria-hidden="true"
-                className="fn-marker-point"
-                data-hovered={isHovered ? "true" : undefined}
-                style={{ left: bounds.left + left - 1, top: markerTop }}
-              />
-            ) : (
-              <div
-                aria-hidden="true"
-                className="fn-marker-range"
-                data-hovered={isHovered ? "true" : undefined}
-                style={{
-                  left: bounds.left + left,
-                  top: markerTop,
-                  width: Math.max(5, xFor(note.end) - left),
+    <>
+      <section className="fn-markers" aria-label={t("markersLabel", locale)}>
+        {sortNotes(notes).map((note) => {
+          const left = xFor(note.start);
+          const flagLeft = Math.min(
+            Math.max(bounds.left + left - flagWidth / 2, bounds.left + inset),
+            bounds.left + inset + trackWidth - flagWidth,
+          );
+          const label = note.text || formatTime(note.start);
+          const isHovered = hoveredNoteId === note.id;
+          return (
+            <div className="fn-marker-group" key={note.id}>
+              {note.end === null ? (
+                <div
+                  aria-hidden="true"
+                  className="fn-marker-point"
+                  data-hovered={isHovered ? "true" : undefined}
+                  style={{ left: bounds.left + left - 1, top: markerTop }}
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="fn-marker-range"
+                  data-hovered={isHovered ? "true" : undefined}
+                  style={{
+                    left: bounds.left + left,
+                    top: markerTop,
+                    width: Math.max(5, xFor(note.end) - left),
+                  }}
+                />
+              )}
+              <button
+                type="button"
+                className="fn-marker-flag"
+                style={{ left: flagLeft, top: bounds.top - 10, width: flagWidth }}
+                aria-label={
+                  note.end === null
+                    ? `${formatTime(note.start)}: ${label}`
+                    : `${formatTime(note.start)}–${formatTime(note.end)}: ${label}`
+                }
+                onPointerEnter={(event) => {
+                  setHoveredNoteId(note.id);
+                  setTooltip({ noteId: note.id, x: event.clientX, y: event.clientY });
                 }}
+                onPointerMove={(event) => {
+                  setTooltip((current) =>
+                    current?.noteId === note.id
+                      ? { noteId: note.id, x: event.clientX, y: event.clientY }
+                      : current,
+                  );
+                }}
+                onPointerLeave={() => {
+                  setHoveredNoteId(null);
+                  setTooltip(null);
+                }}
+                onFocus={(event) => {
+                  setHoveredNoteId(note.id);
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  setTooltip({
+                    noteId: note.id,
+                    x: rect.left + rect.width / 2,
+                    y: rect.top,
+                  });
+                }}
+                onBlur={() => {
+                  setHoveredNoteId(null);
+                  setTooltip(null);
+                }}
+                onClick={() => seek(note.start)}
               />
-            )}
-            <button
-              type="button"
-              className="fn-marker-flag"
-              style={{ left: flagLeft, top: bounds.top - 10, width: flagWidth }}
-              title={label}
-              aria-label={
-                note.end === null
-                  ? `${formatTime(note.start)}: ${label}`
-                  : `${formatTime(note.start)}–${formatTime(note.end)}: ${label}`
-              }
-              onPointerEnter={() => setHoveredNoteId(note.id)}
-              onPointerLeave={() => setHoveredNoteId(null)}
-              onFocus={() => setHoveredNoteId(note.id)}
-              onBlur={() => setHoveredNoteId(null)}
-              onClick={() => seek(note.start)}
-            />
-          </div>
-        );
-      })}
-    </section>
+            </div>
+          );
+        })}
+      </section>
+      {tooltipNote && tooltip && <NoteTooltip note={tooltipNote} x={tooltip.x} y={tooltip.y} />}
+    </>
   );
 }

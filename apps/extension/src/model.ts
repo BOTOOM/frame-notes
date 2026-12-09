@@ -100,6 +100,34 @@ export function orderNotes(notes: Note[], order: SortOrder): Note[] {
     .map(({ note }) => note);
 }
 
+export function playbackNoteAtTime(notes: Note[], time: number, fps: number): Note | null {
+  const sorted = sortNotes(notes);
+  const tolerance = Math.max(0.12, 0.5 / fps);
+  let nearestPoint: Note | null = null;
+  let nearestDistance = Infinity;
+  for (const note of sorted) {
+    if (note.end !== null) continue;
+    const distance = Math.abs(note.start - time);
+    if (distance <= tolerance && distance < nearestDistance) {
+      nearestPoint = note;
+      nearestDistance = distance;
+    }
+  }
+  if (nearestPoint) return nearestPoint;
+
+  let innermostRange: Note | null = null;
+  let innermostDuration = Infinity;
+  for (const note of sorted) {
+    if (note.end === null || time < note.start || time > note.end) continue;
+    const duration = Math.max(0, note.end - note.start);
+    if (duration < innermostDuration) {
+      innermostRange = note;
+      innermostDuration = duration;
+    }
+  }
+  return innermostRange;
+}
+
 export function restoreDeletedNotes(notes: Note[], deleted: Note[]): Note[] {
   const restored = new Map(notes.map((note) => [note.id, note]));
   for (const note of deleted) {

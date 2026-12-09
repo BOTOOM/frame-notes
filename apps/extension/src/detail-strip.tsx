@@ -1,4 +1,4 @@
-import { ZoomIn, ZoomOut } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { storage } from "wxt/utils/storage";
@@ -142,7 +142,7 @@ export function DetailStrip({ session, notes, fps, editorStart, editorEnd }: Det
             aria-label={t("narrowDetail", locale)}
             title={t("narrowDetail", locale)}
           >
-            <ZoomOut size={14} strokeWidth={2} aria-hidden="true" focusable="false" />
+            <Minus size={14} strokeWidth={2} aria-hidden="true" focusable="false" />
           </button>
           <span>{width}s</span>
           <button
@@ -152,7 +152,7 @@ export function DetailStrip({ session, notes, fps, editorStart, editorEnd }: Det
             aria-label={t("widenDetail", locale)}
             title={t("widenDetail", locale)}
           >
-            <ZoomIn size={14} strokeWidth={2} aria-hidden="true" focusable="false" />
+            <Plus size={14} strokeWidth={2} aria-hidden="true" focusable="false" />
           </button>
         </div>
       </div>
