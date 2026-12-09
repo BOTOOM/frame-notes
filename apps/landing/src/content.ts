@@ -29,6 +29,11 @@ export interface InstallStep {
   link?: "chromeWebStore" | "releases";
 }
 
+export interface QuickFact {
+  label: string;
+  value: string;
+}
+
 export interface LandingContent {
   nav: {
     audience: string;
@@ -48,6 +53,12 @@ export interface LandingContent {
     repositoryLink: string;
     localNote: string;
     mediaCaption: string;
+  };
+  answer: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    facts: QuickFact[];
   };
   audience: {
     eyebrow: string;
@@ -81,6 +92,10 @@ export interface LandingContent {
   install: {
     eyebrow: string;
     title: string;
+    ctaTitle: string;
+    ctaBody: string;
+    primaryCta: string;
+    primaryHint: string;
     chromeTitle: string;
     chromeSteps: InstallStep[];
     firefoxTitle: string;
@@ -117,20 +132,31 @@ export const landingContent: Record<Locale, LandingContent> = {
       features: "Funciones",
       howToUse: "Cómo usar",
       privacy: "Privacidad",
-      download: "Descargar",
+      download: "Instalar en Chrome",
       languageLabel: "Read in English",
     },
     hero: {
       eyebrow: "Notas de revisión para HyperFrames Studio",
       title: "Revisa cada cuadro, justo en la línea de tiempo.",
       description:
-        "Marca un instante o un rango, anota lo que hay que cambiar y comparte contexto preciso con tu agente de IA. Frame Notes mantiene cada nota junto al proyecto local.",
-      primaryCta: "Añadir a Chrome",
+        "Frame Notes es una extensión gratuita y de código abierto para marcar instantes o rangos en HyperFrames Studio, escribir qué debe cambiar y compartir contexto al frame con tu agente de IA.",
+      primaryCta: "Instalar en Chrome",
       secondaryCta: "Descargar para Firefox",
       browserAvailability: "Disponible para Chrome y Firefox",
       repositoryLink: "Ver en GitHub",
       localNote: "Sin cuenta. Sin nube. En tu dispositivo.",
       mediaCaption: "Una nota de 0,2 s a las 12:00, visible en la línea de tiempo.",
+    },
+    answer: {
+      eyebrow: "Respuesta rápida",
+      title: "¿Qué es Frame Notes?",
+      body: "Frame Notes es una extensión gratuita y de código abierto para Chrome y Firefox que permite marcar instantes o rangos al frame en HyperFrames Studio, escribir o dictar notas y entregarlas a un agente de IA como review-notes.md y review-notes.json. Las notas permanecen en el dispositivo y no requieren cuenta.",
+      facts: [
+        { label: "Coste", value: "Gratis · Apache 2.0" },
+        { label: "Instalación", value: "Chrome Web Store o ZIP/XPI" },
+        { label: "Privacidad", value: "Sin cuentas, analítica ni nube" },
+        { label: "Salida", value: "Markdown + JSON en el proyecto" },
+      ],
     },
     audience: {
       eyebrow: "Para quién",
@@ -215,7 +241,12 @@ export const landingContent: Record<Locale, LandingContent> = {
     },
     install: {
       eyebrow: "Cómo instalar",
-      title: "Descarga la extensión y cárgala en tu navegador.",
+      title: "Instala la extensión en tu navegador.",
+      ctaTitle: "Instala Frame Notes en Chrome en menos de un minuto.",
+      ctaBody:
+        "La vía recomendada es Chrome Web Store: recibes actualizaciones automáticas y evitas cargar el ZIP manualmente.",
+      primaryCta: "Instalar en Chrome",
+      primaryHint: "Gratis · sin cuenta · código abierto",
       chromeTitle: "Chrome, Edge o Brave",
       chromeSteps: [
         { text: "Instala desde Chrome Web Store.", link: "chromeWebStore" },
@@ -308,20 +339,31 @@ export const landingContent: Record<Locale, LandingContent> = {
       features: "Features",
       howToUse: "How to use",
       privacy: "Privacy",
-      download: "Download",
+      download: "Install for Chrome",
       languageLabel: "Leer en español",
     },
     hero: {
       eyebrow: "Review notes for HyperFrames Studio",
       title: "Review every frame, right on the timeline.",
       description:
-        "Mark a moment or range, write what needs to change, and give your AI agent frame-accurate context. Frame Notes keeps each note beside the local project.",
-      primaryCta: "Add to Chrome",
+        "Frame Notes is a free, open-source extension for marking moments or ranges in HyperFrames Studio, writing what needs to change, and sharing frame-accurate context with your AI agent.",
+      primaryCta: "Install for Chrome",
       secondaryCta: "Download for Firefox",
       browserAvailability: "Available for Chrome and Firefox",
       repositoryLink: "View on GitHub",
       localNote: "No account. No cloud. On your device.",
       mediaCaption: "A 0.2 s note at 12:00, visible on the timeline.",
+    },
+    answer: {
+      eyebrow: "Quick answer",
+      title: "What is Frame Notes?",
+      body: "Frame Notes is a free, open-source Chrome and Firefox extension for marking frame-accurate moments or ranges in HyperFrames Studio, typing or dictating notes, and handing them to an AI agent as review-notes.md and review-notes.json. Notes stay on the device and require no account.",
+      facts: [
+        { label: "Cost", value: "Free · Apache 2.0" },
+        { label: "Install", value: "Chrome Web Store or ZIP/XPI" },
+        { label: "Privacy", value: "No accounts, analytics, or cloud" },
+        { label: "Output", value: "Markdown + JSON in the project" },
+      ],
     },
     audience: {
       eyebrow: "Who it's for",
@@ -406,7 +448,12 @@ export const landingContent: Record<Locale, LandingContent> = {
     },
     install: {
       eyebrow: "How to install",
-      title: "Download the extension and load it in your browser.",
+      title: "Install the extension in your browser.",
+      ctaTitle: "Install Frame Notes for Chrome in under a minute.",
+      ctaBody:
+        "The recommended path is the Chrome Web Store: you get automatic updates and avoid loading the ZIP manually.",
+      primaryCta: "Install for Chrome",
+      primaryHint: "Free · no account · open source",
       chromeTitle: "Chrome, Edge, or Brave",
       chromeSteps: [
         { text: "Install from the Chrome Web Store.", link: "chromeWebStore" },
@@ -499,12 +546,12 @@ export const landingContent: Record<Locale, LandingContent> = {
 
 export const seoMetadata: Record<Locale, { title: string; description: string }> = {
   es: {
-    title: "Frame Notes — notas de revisión al frame para HyperFrames Studio",
+    title: "Frame Notes: notas al frame para HyperFrames en Chrome",
     description:
       "Extensión gratuita y de código abierto para Chrome y Firefox: marca rangos de tiempo al frame en HyperFrames Studio, escribe o dicta notas y compártelas con tu agente de IA en review-notes.md y .json. Todo queda en tu equipo.",
   },
   en: {
-    title: "Frame Notes — frame-accurate review notes for HyperFrames Studio",
+    title: "Frame Notes: HyperFrames notes for Chrome & Firefox",
     description:
       "Free, open-source Chrome and Firefox extension: mark frame-accurate time ranges in HyperFrames Studio, type or dictate notes, and hand them to your AI agent as review-notes.md and .json. Everything stays on your machine.",
   },

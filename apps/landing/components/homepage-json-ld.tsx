@@ -19,7 +19,10 @@ export function HomepageJsonLd({ locale }: { locale: Locale }) {
         "@type": "SoftwareApplication",
         name: "Frame Notes",
         applicationCategory: "MultimediaApplication",
+        applicationSubCategory: "Browser extension",
         operatingSystem: "Chrome, Firefox",
+        isAccessibleForFree: true,
+        featureList: copy.features.items.map((feature) => feature.title),
         offers: {
           "@type": "Offer",
           price: "0",
