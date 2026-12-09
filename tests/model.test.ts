@@ -97,6 +97,12 @@ describe("notes documents", () => {
     expect(playbackNoteAtTime([boundary], 3.7, 30)).toBeNull();
   });
 
+  it("does not activate a range on the previous frame when its start rounds forward", () => {
+    const midpoint = note("midpoint", 102.5 / 30, 3.8);
+    expect(playbackNoteAtTime([midpoint], 102 / 30, 30)).toBeNull();
+    expect(playbackNoteAtTime([midpoint], 103 / 30, 30)?.id).toBe("midpoint");
+  });
+
   it("restores deleted notes sorted without duplicating existing notes", () => {
     const current = [note("middle", 5, null)];
     const deleted = [note("late", 9, null), note("early", 1, null)];
