@@ -8,6 +8,26 @@ interface LandingPageProps {
   locale: Locale;
 }
 
+function InstallIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="button-icon"
+      fill="none"
+      focusable="false"
+      viewBox="0 0 20 20"
+    >
+      <path
+        d="M10 3.5v8m0 0 3-3m-3 3-3-3M4.5 15.5h11"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.8"
+      />
+    </svg>
+  );
+}
+
 export function LandingPage({ locale }: LandingPageProps) {
   const copy = landingContent[locale];
 
@@ -23,7 +43,8 @@ export function LandingPage({ locale }: LandingPageProps) {
           <h1>{copy.hero.title}</h1>
           <p className="hero-description">{copy.hero.description}</p>
           <div className="hero-actions">
-            <a className="button button-primary" href={chromeWebStoreUrl}>
+            <a className="button button-primary button-install" href={chromeWebStoreUrl}>
+              <InstallIcon />
               {copy.hero.primaryCta}
               <span aria-hidden="true">↗</span>
             </a>
@@ -81,6 +102,25 @@ export function LandingPage({ locale }: LandingPageProps) {
         </div>
       </section>
 
+      <section aria-labelledby={`answer-title-${locale}`} className="answer-section page-wrap">
+        <div className="answer-copy">
+          <div className="section-kicker">
+            <span aria-hidden="true" className="eyebrow-mark" />
+            <span>{copy.answer.eyebrow}</span>
+          </div>
+          <h2 id={`answer-title-${locale}`}>{copy.answer.title}</h2>
+          <p>{copy.answer.body}</p>
+        </div>
+        <dl className="answer-facts">
+          {copy.answer.facts.map((fact) => (
+            <div className="answer-fact" key={fact.label}>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <section className="audience-section section-wrap" id="audience">
         <div className="section-kicker">
           <span className="section-index">01</span>
@@ -121,6 +161,21 @@ export function LandingPage({ locale }: LandingPageProps) {
             <span>{copy.install.eyebrow}</span>
           </div>
           <h2>{copy.install.title}</h2>
+        </div>
+        <div className="install-spotlight">
+          <div className="install-spotlight-copy">
+            <span className="install-label">CHROME WEB STORE</span>
+            <h3>{copy.install.ctaTitle}</h3>
+            <p>{copy.install.ctaBody}</p>
+          </div>
+          <div className="install-spotlight-action">
+            <a className="button button-primary button-install" href={chromeWebStoreUrl}>
+              <InstallIcon />
+              {copy.install.primaryCta}
+              <span aria-hidden="true">↗</span>
+            </a>
+            <small>{copy.install.primaryHint}</small>
+          </div>
         </div>
         <div className="install-grid">
           <article className="install-card">

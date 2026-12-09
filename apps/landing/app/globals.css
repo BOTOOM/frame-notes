@@ -218,6 +218,24 @@ input {
   font-size: 15px;
 }
 
+.button-install {
+  min-height: 56px;
+  padding: 0 22px;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px color-mix(in oklab, var(--fn-accent) 32%, transparent);
+  font-size: 14px;
+}
+
+.button-install:hover {
+  box-shadow: 0 16px 36px color-mix(in oklab, var(--fn-accent) 38%, transparent);
+}
+
+.button-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
 .button-ghost {
   border-color: var(--fn-border-strong);
   background: transparent;
@@ -411,6 +429,68 @@ input {
   letter-spacing: 0.08em;
 }
 
+.answer-section {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 0.82fr);
+  gap: clamp(24px, 4vw, 52px);
+  margin-bottom: 28px;
+  padding: 28px;
+  border: 1px solid var(--fn-border-strong);
+  border-radius: 13px;
+  background: color-mix(in oklab, var(--fn-surface) 82%, transparent);
+}
+
+.answer-copy h2 {
+  margin: 18px 0 10px;
+  font-size: clamp(27px, 3.4vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+}
+
+.answer-copy p {
+  max-width: 760px;
+  margin: 0;
+  color: var(--fn-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.answer-facts {
+  display: grid;
+  overflow: hidden;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  border: 1px solid var(--fn-border);
+  border-radius: 10px;
+  background: var(--fn-border);
+}
+
+.answer-fact {
+  min-height: 94px;
+  padding: 17px;
+  background: var(--fn-surface);
+}
+
+.answer-fact dt {
+  color: var(--fn-accent-text);
+  font-family: var(--fn-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.answer-fact dd {
+  margin: 8px 0 0;
+  color: var(--fn-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
 .audience-section,
 .features-section,
 .install-section,
@@ -522,6 +602,49 @@ input {
   color: var(--fn-muted);
   font-size: 12px;
   line-height: 1.65;
+}
+
+.install-spotlight {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 28px;
+  margin-bottom: 15px;
+  padding: 26px 28px;
+  border: 1px solid color-mix(in oklab, var(--fn-accent) 38%, var(--fn-border));
+  border-radius: 12px;
+  background:
+    linear-gradient(135deg, color-mix(in oklab, var(--fn-accent) 12%, transparent), transparent 48%),
+    var(--fn-surface);
+}
+
+.install-spotlight-copy h3 {
+  margin: 13px 0 8px;
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+.install-spotlight-copy p {
+  max-width: 650px;
+  margin: 0;
+  color: var(--fn-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.install-spotlight-action {
+  display: grid;
+  justify-items: end;
+  gap: 9px;
+}
+
+.install-spotlight-action small {
+  color: var(--fn-muted);
+  font-family: var(--fn-mono);
+  font-size: 9px;
+  letter-spacing: 0.02em;
 }
 
 .install-grid {
@@ -1041,6 +1164,10 @@ input {
     gap: 40px;
   }
 
+  .answer-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .feature-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1266,6 +1393,31 @@ input {
   .steps-grid,
   .shortcut-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .answer-section {
+    padding: 21px 19px;
+  }
+
+  .answer-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .answer-fact {
+    min-height: 0;
+  }
+
+  .install-spotlight {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 21px 19px;
+  }
+
+  .install-spotlight-action {
+    justify-items: stretch;
+  }
+
+  .install-spotlight-action .button {
+    width: 100%;
   }
 
   .steps-grid .step-card:last-child {

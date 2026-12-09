@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { issuesUrl, releasesUrl, repoUrl } from "../site.config";
+import { chromeWebStoreUrl, issuesUrl, repoUrl } from "../site.config";
 import { type Locale, landingContent } from "../src/content";
 
 interface SiteLayoutProps {
@@ -55,7 +55,7 @@ export function SiteLayout({ children, locale, path }: SiteLayoutProps) {
             >
               {locale === "es" ? "EN" : "ES"}
             </Link>
-            <a className="button button-small button-primary" href={releasesUrl}>
+            <a className="button button-small button-primary" href={chromeWebStoreUrl}>
               {copy.nav.download}
               <span aria-hidden="true">↗</span>
             </a>
