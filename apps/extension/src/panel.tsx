@@ -816,11 +816,11 @@ export function NotePanel({
     : (playbackNoteAtTime(doc.notes, currentTime, doc.fps)?.id ?? null);
 
   useEffect(() => {
-    if (!liveFollow || editingNote || !playbackNoteId) return;
+    if (!liveFollow || editingNote || minimized || !playbackNoteId) return;
     noteElementsRef.current
       .get(playbackNoteId)
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [editingNote, liveFollow, playbackNoteId]);
+  }, [editingNote, liveFollow, minimized, playbackNoteId]);
 
   const draftStart = fields ? parseTime(fields.start, doc.fps) : null;
   const draftEnd = fields?.end.trim() ? parseTime(fields.end, doc.fps) : null;
