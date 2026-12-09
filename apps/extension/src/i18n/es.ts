@@ -55,6 +55,8 @@ export const es: Messages = {
   languageEnglish: "English",
   languageSpanish: "Español",
   localOnly: "Solo local",
+  enableLiveFollow: "Seguir la nota en reproducción",
+  disableLiveFollow: "Dejar de seguir la reproducción",
   loopRange: "Repetir rango",
   stopLoop: "Detener repetición",
   markersLabel: "Marcadores de notas de revisión",

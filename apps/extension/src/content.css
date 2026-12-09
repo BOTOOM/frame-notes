@@ -283,6 +283,7 @@
   display: grid;
   width: 28px;
   height: 28px;
+  padding: 0;
   place-items: center;
   border: 1px solid var(--fn-border);
   border-radius: 7px;
@@ -290,6 +291,7 @@
   color: var(--fn-muted);
   cursor: pointer;
   font-size: 17px;
+  line-height: 0;
 }
 
 .fn-loop-action {
@@ -305,6 +307,28 @@
 .fn-small-action:hover {
   background: var(--fn-hover);
   color: var(--fn-text);
+}
+
+.fn-icon-button svg,
+.fn-small-action svg,
+.fn-count-pill svg,
+.fn-add svg,
+.fn-copy svg {
+  display: block;
+  flex: none;
+}
+
+.fn-detail-controls button svg,
+.fn-time-controls button svg {
+  display: block;
+  flex: none;
+}
+
+.fn-live-button--active,
+.fn-live-button--active:hover {
+  border-color: var(--fn-accent);
+  background: var(--fn-accent-wash);
+  color: var(--fn-accent-text);
 }
 
 .fn-count-pill {
@@ -465,6 +489,14 @@
 .fn-editor {
   border-color: var(--fn-accent);
   box-shadow: 0 0 0 3px var(--fn-accent-ring);
+}
+
+.fn-note[data-playback-active="true"] {
+  border-color: var(--fn-accent-edge);
+  background: color-mix(in oklab, var(--fn-card) 82%, var(--fn-accent-wash));
+  box-shadow:
+    0 0 0 3px var(--fn-accent-ring),
+    inset 3px 0 0 var(--fn-accent);
 }
 
 .fn-note {
@@ -675,14 +707,15 @@
 .fn-detail-controls button {
   display: grid;
   width: 20px;
-  height: 19px;
+  height: 20px;
+  padding: 0;
   place-items: center;
   border: 1px solid var(--fn-border);
   border-radius: 7px;
   background: var(--fn-surface);
   color: var(--fn-text);
   cursor: pointer;
-  line-height: 1;
+  line-height: 0;
 }
 
 .fn-detail-controls button:disabled {
@@ -800,6 +833,43 @@
 .fn-timeline-note-point[data-highlighted="true"] {
   background: var(--fn-accent);
   box-shadow: 0 0 9px var(--fn-accent);
+}
+
+.fn-note-tooltip {
+  position: fixed;
+  z-index: 2147483647;
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  transform: translate(-50%, 12px);
+  border: 1px solid var(--fn-border-strong);
+  border-radius: 8px;
+  background: var(--fn-bg0);
+  box-shadow: 0 10px 30px var(--fn-shadow-strong);
+  pointer-events: none;
+}
+
+.fn-note-tooltip--above {
+  transform: translate(-50%, calc(-100% - 12px));
+}
+
+.fn-note-tooltip strong {
+  color: var(--fn-accent-text);
+  font-family: var(--fn-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fn-note-tooltip-text {
+  overflow: hidden;
+  color: var(--fn-text);
+  font-size: 12px;
+  line-height: 1.35;
+  display: -webkit-box;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
 }
 
 .fn-editor textarea {
@@ -943,7 +1013,11 @@
 }
 
 .fn-copy {
+  display: inline-flex;
   min-height: 31px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   border: 1px solid var(--fn-border-strong);
   border-radius: 7px;
   background: transparent;
@@ -954,11 +1028,6 @@
 
 .fn-copy:hover {
   background: var(--fn-hover);
-}
-
-.fn-copy svg {
-  margin-right: 4px;
-  vertical-align: -3px;
 }
 
 .fn-footer p {

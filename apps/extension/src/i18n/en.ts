@@ -51,6 +51,8 @@ export const en = {
   languageEnglish: "English",
   languageSpanish: "Español",
   localOnly: "Local only",
+  enableLiveFollow: "Follow the playing note",
+  disableLiveFollow: "Stop following playback",
   loopRange: "Loop range",
   stopLoop: "Stop range loop",
   markersLabel: "Review note markers",
