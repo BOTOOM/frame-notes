@@ -91,6 +91,12 @@ describe("notes documents", () => {
     expect(playbackNoteAtTime(notes, 13, 30)?.id).toBe("later");
   });
 
+  it("keeps range notes active at frame-snapped boundaries", () => {
+    const boundary = note("boundary", 3.433, 3.666);
+    expect(playbackNoteAtTime([boundary], 110 / 30, 30)?.id).toBe("boundary");
+    expect(playbackNoteAtTime([boundary], 3.7, 30)).toBeNull();
+  });
+
   it("restores deleted notes sorted without duplicating existing notes", () => {
     const current = [note("middle", 5, null)];
     const deleted = [note("late", 9, null), note("early", 1, null)];

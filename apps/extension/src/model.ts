@@ -102,30 +102,35 @@ export function orderNotes(notes: Note[], order: SortOrder): Note[] {
 
 export function playbackNoteAtTime(notes: Note[], time: number, fps: number): Note | null {
   const sorted = sortNotes(notes);
-  const tolerance = Math.max(0.12, 0.5 / fps);
+  const pointTolerance = Math.max(0.12, 0.5 / fps);
   let nearestPoint: Note | null = null;
   let nearestDistance = Infinity;
   for (const note of sorted) {
     if (note.end !== null) continue;
     const distance = Math.abs(note.start - time);
-    if (distance <= tolerance && distance < nearestDistance) {
+    if (distance <= pointTolerance && distance < nearestDistance) {
       nearestPoint = note;
       nearestDistance = distance;
     }
   }
   if (nearestPoint) return nearestPoint;
 
-  let innermostRange: Note | null = null;
-  let innermostDuration = Infinity;
-  for (const note of sorted) {
-    if (note.end === null || time < note.start || time > note.end) continue;
-    const duration = Math.max(0, note.end - note.start);
-    if (duration < innermostDuration) {
-      innermostRange = note;
-      innermostDuration = duration;
+  const innermostRange = (tolerance: number) => {
+    let innermost: Note | null = null;
+    let innermostDuration = Infinity;
+    for (const note of sorted) {
+      if (note.end === null || time < note.start - tolerance || time > note.end + tolerance) {
+        continue;
+      }
+      const duration = Math.max(0, note.end - note.start);
+      if (duration < innermostDuration) {
+        innermost = note;
+        innermostDuration = duration;
+      }
     }
-  }
-  return innermostRange;
+    return innermost;
+  };
+  return innermostRange(0) ?? innermostRange(0.5 / fps);
 }
 
 export function restoreDeletedNotes(notes: Note[], deleted: Note[]): Note[] {
