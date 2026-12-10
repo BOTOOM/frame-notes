@@ -37,18 +37,21 @@ export const legalContent: Record<Locale, Record<LegalPageKind, LegalCopy>> = {
           title: "Almacenamiento local",
           paragraphs: [
             "El texto de las notas, sus tiempos de inicio y fin y sus números de cuadro, la posición del panel y las preferencias se guardan únicamente en el almacenamiento de la extensión del navegador (storage.local), en el dispositivo del usuario.",
-            "En el HyperFrames Studio local (localhost), la extensión escribe review-notes.json y review-notes.md en la raíz del proyecto para que las herramientas o agentes locales puedan leerlos. Estos archivos permanecen en el equipo del usuario, quien decide conservarlos, incluirlos en un commit o eliminarlos.",
+            "En una vista previa de HyperFrames Studio controlada por el usuario, la extensión escribe review-notes.json y review-notes.md en la raíz del proyecto para que las herramientas o agentes puedan leerlos. Si Studio se ejecuta localmente, esos archivos permanecen en el equipo del usuario; si el usuario aloja Studio en otro equipo o dominio, los archivos se guardan en ese entorno controlado por el usuario, quien decide conservarlos, incluirlos en un commit o eliminarlos.",
             "«Copiar todo» pone el texto de las notas en el portapapeles únicamente cuando el usuario pulsa el botón.",
           ],
         },
         {
           title: "Dónde funciona y qué permisos usa",
-          paragraphs: ["La extensión solo se ejecuta en http://localhost/* y http://127.0.0.1/*."],
+          paragraphs: [
+            "La extensión carga un pequeño detector en páginas HTTP/HTTPS porque HyperFrames Studio puede ejecutarse en localhost, una IP de la red local o un dominio controlado por el usuario. En páginas que no son Studio, el detector permanece inactivo y no recopila ni transmite datos de la página.",
+            "Cuando detecta una vista previa de Studio, muestra el panel y se comunica únicamente con la API del proyecto en ese mismo origen para sincronizar review-notes.json y review-notes.md.",
+          ],
           items: [
             "storage: guarda notas, posición del panel y preferencias en el almacenamiento local del navegador.",
             "activeTab: permite acceder a la pestaña activa de Studio cuando el usuario invoca la extensión.",
             "offscreen (solo Chrome): permite ejecutar el reconocimiento de voz local en un documento fuera de pantalla.",
-            "Acceso a localhost: conecta con la vista previa local de Studio para sincronizar los archivos del proyecto.",
+            "Acceso de host HTTP/HTTPS: necesario porque Studio autoalojado puede usar localhost, una red local o un dominio propio, y Chrome no permite enumerar esos hosts variables.",
           ],
         },
         {
@@ -146,18 +149,21 @@ export const legalContent: Record<Locale, Record<LegalPageKind, LegalCopy>> = {
           title: "Local storage",
           paragraphs: [
             "Note text, start and end times, frame numbers, panel position, and preferences are stored only in the browser's extension storage (storage.local) on the user's device.",
-            "On the user's local HyperFrames Studio (localhost), the extension writes review-notes.json and review-notes.md into the project root so local tools or agents can read them. These files stay on the user's machine, and the user decides whether to keep, commit, or delete them.",
+            "On a HyperFrames Studio preview controlled by the user, the extension writes review-notes.json and review-notes.md into the project root so tools or agents can read them. When Studio runs locally, those files stay on the user's machine; when the user hosts Studio on another machine or domain, the files are stored in that user-controlled environment, and the user decides whether to keep, commit, or delete them.",
             "Copy all puts note text on the clipboard only when the user clicks the button.",
           ],
         },
         {
           title: "Where it runs and the permissions it uses",
-          paragraphs: ["The extension runs only on http://localhost/* and http://127.0.0.1/*."],
+          paragraphs: [
+            "The extension loads a small detector on HTTP/HTTPS pages because HyperFrames Studio can run on localhost, a LAN IP, or a user-controlled domain. On non-Studio pages, the detector stays dormant and does not collect or transmit page data.",
+            "When it detects a Studio preview, it shows the panel and communicates only with the project API on that same origin to sync review-notes.json and review-notes.md.",
+          ],
           items: [
             "storage: keeps notes, panel position, and preferences in the browser's local extension storage.",
             "activeTab: lets the extension access the active Studio tab when the user invokes it.",
             "offscreen (Chrome only): lets local speech recognition run in an offscreen document.",
-            "Localhost access: connects to the local Studio preview to sync project files.",
+            "HTTP/HTTPS host access: required because self-hosted Studio can use localhost, a LAN address, or a custom domain, and Chrome cannot enumerate those variable hosts.",
           ],
         },
         {
