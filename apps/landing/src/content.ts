@@ -150,7 +150,7 @@ export const landingContent: Record<Locale, LandingContent> = {
     answer: {
       eyebrow: "Respuesta rápida",
       title: "¿Qué es Frame Notes?",
-      body: "Frame Notes es una extensión gratuita y de código abierto para Chrome y Firefox que permite marcar instantes o rangos al frame en HyperFrames Studio o en videos locales, escribir o dictar notas y entregarlas a un agente de IA como review-notes.md y review-notes.json. Las notas se guardan en el navegador, se sincronizan con el proyecto de Studio o se descargan junto al video.",
+      body: "Frame Notes es una extensión gratuita y de código abierto para Chrome y Firefox que permite marcar instantes o rangos al frame en HyperFrames Studio o en videos locales, escribir o dictar notas y entregarlas a un agente de IA como archivos review-notes en Markdown y JSON. Las notas se guardan en el navegador, se sincronizan con el proyecto de Studio o se descargan junto al video.",
       facts: [
         { label: "Coste", value: "Gratis · Apache 2.0" },
         { label: "Instalación", value: "Chrome Web Store o ZIP/XPI" },
@@ -196,7 +196,7 @@ export const landingContent: Record<Locale, LandingContent> = {
         {
           index: "06",
           title: "Archivos listos para tu agente",
-          body: "En Studio sincroniza review-notes.json y review-notes.md; en un video local puedes descargarlos junto al archivo.",
+          body: "En Studio sincroniza review-notes.json y review-notes.md; en un video local puedes descargar versiones Markdown y JSON junto al archivo.",
         },
         {
           index: "07",
@@ -362,7 +362,7 @@ export const landingContent: Record<Locale, LandingContent> = {
     answer: {
       eyebrow: "Quick answer",
       title: "What is Frame Notes?",
-      body: "Frame Notes is a free, open-source Chrome and Firefox extension for marking frame-accurate moments or ranges in HyperFrames Studio or local videos, typing or dictating notes, and handing them to an AI agent as review-notes.md and review-notes.json. Notes are saved in the browser, synced to the Studio project, or downloaded beside the video.",
+      body: "Frame Notes is a free, open-source Chrome and Firefox extension for marking frame-accurate moments or ranges in HyperFrames Studio or local videos, typing or dictating notes, and handing them to an AI agent as review-notes files in Markdown and JSON. Notes are saved in the browser, synced to the Studio project, or downloaded beside the video.",
       facts: [
         { label: "Cost", value: "Free · Apache 2.0" },
         { label: "Install", value: "Chrome Web Store or ZIP/XPI" },
@@ -408,7 +408,7 @@ export const landingContent: Record<Locale, LandingContent> = {
         {
           index: "06",
           title: "Files ready for your agent",
-          body: "In Studio it syncs review-notes.json and review-notes.md; for a local video you can download them beside the file.",
+          body: "In Studio it syncs review-notes.json and review-notes.md; for a local video you can download Markdown and JSON versions beside the file.",
         },
         {
           index: "07",
