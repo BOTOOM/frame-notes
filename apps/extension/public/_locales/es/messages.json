@@ -3,7 +3,7 @@
     "message": "Frame Notes"
   },
   "extensionDescription": {
-    "message": "Notas de revisión por rango de tiempo para HyperFrames Studio"
+    "message": "Notas al frame para HyperFrames Studio y videos locales"
   },
   "commandNewNote": {
     "message": "Crear una nota de revisión"

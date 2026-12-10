@@ -3,7 +3,7 @@
     "message": "Frame Notes"
   },
   "extensionDescription": {
-    "message": "Time-range review notes for HyperFrames Studio"
+    "message": "Frame-accurate review notes for HyperFrames Studio and local videos"
   },
   "commandNewNote": {
     "message": "Start a review note"
