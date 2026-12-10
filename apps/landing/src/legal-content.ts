@@ -38,6 +38,7 @@ export const legalContent: Record<Locale, Record<LegalPageKind, LegalCopy>> = {
           paragraphs: [
             "El texto de las notas, sus tiempos de inicio y fin y sus números de cuadro, la posición del panel y las preferencias se guardan únicamente en el almacenamiento de la extensión del navegador (storage.local), en el dispositivo del usuario.",
             "En una vista previa de HyperFrames Studio controlada por el usuario, la extensión escribe review-notes.json y review-notes.md en la raíz del proyecto para que las herramientas o agentes puedan leerlos. Si Studio se ejecuta localmente, esos archivos permanecen en el equipo del usuario; si el usuario aloja Studio en otro equipo o dominio, los archivos se guardan en ese entorno controlado por el usuario, quien decide conservarlos, incluirlos en un commit o eliminarlos.",
+            "En la página de revisión de video local, el archivo de video elegido se abre desde el dispositivo del usuario en el navegador y no se sube a ningún servidor. Las notas se guardan en el almacenamiento local de la extensión y el usuario puede copiarlas o descargarlas como archivos Markdown y JSON.",
             "«Copiar todo» pone el texto de las notas en el portapapeles únicamente cuando el usuario pulsa el botón.",
           ],
         },
@@ -78,7 +79,7 @@ export const legalContent: Record<Locale, Record<LegalPageKind, LegalCopy>> = {
         {
           title: "Al desinstalar",
           paragraphs: [
-            "Al desinstalar la extensión se elimina el almacenamiento de la extensión. Los archivos del proyecto que haya escrito Frame Notes permanecen hasta que el usuario los elimine.",
+            "Al desinstalar la extensión se elimina el almacenamiento de la extensión. Los archivos del proyecto o las exportaciones descargadas permanecen hasta que el usuario los elimine.",
           ],
         },
         {
@@ -150,6 +151,7 @@ export const legalContent: Record<Locale, Record<LegalPageKind, LegalCopy>> = {
           paragraphs: [
             "Note text, start and end times, frame numbers, panel position, and preferences are stored only in the browser's extension storage (storage.local) on the user's device.",
             "On a HyperFrames Studio preview controlled by the user, the extension writes review-notes.json and review-notes.md into the project root so tools or agents can read them. When Studio runs locally, those files stay on the user's machine; when the user hosts Studio on another machine or domain, the files are stored in that user-controlled environment, and the user decides whether to keep, commit, or delete them.",
+            "On the local-video review page, the selected video file is opened from the user's device in the browser and is not uploaded to any server. Notes are stored in the extension's local storage, and the user can copy or download them as Markdown and JSON files.",
             "Copy all puts note text on the clipboard only when the user clicks the button.",
           ],
         },
@@ -190,7 +192,7 @@ export const legalContent: Record<Locale, Record<LegalPageKind, LegalCopy>> = {
         {
           title: "Uninstalling",
           paragraphs: [
-            "Uninstalling removes the extension storage. Project files written by Frame Notes remain until the user deletes them.",
+            "Uninstalling removes the extension storage. Project files or downloaded exports remain until the user deletes them.",
           ],
         },
         {
