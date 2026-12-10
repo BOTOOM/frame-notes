@@ -35,7 +35,7 @@ export function SiteLayout({ children, locale, path }: SiteLayoutProps) {
             />
             <span className="brand-copy">
               <strong>Frame Notes</strong>
-              <span>REVIEW NOTES / HYPERFRAMES STUDIO</span>
+              <span>REVIEW NOTES / VIDEO + HYPERFRAMES</span>
             </span>
           </Link>
           <nav

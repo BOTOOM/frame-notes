@@ -136,10 +136,10 @@ export const landingContent: Record<Locale, LandingContent> = {
       languageLabel: "Read in English",
     },
     hero: {
-      eyebrow: "Notas de revisión para HyperFrames Studio",
-      title: "Revisa cada cuadro, justo en la línea de tiempo.",
+      eyebrow: "Notas de revisión para HyperFrames y video local",
+      title: "Revisa cada cuadro, en Studio o en video local.",
       description:
-        "Frame Notes es una extensión gratuita y de código abierto para marcar instantes o rangos en HyperFrames Studio, escribir qué debe cambiar y compartir contexto al frame con tu agente de IA.",
+        "Frame Notes es una extensión gratuita y de código abierto para marcar instantes o rangos al frame en HyperFrames Studio o en un video local, escribir qué debe cambiar y compartir contexto con tu agente de IA.",
       primaryCta: "Instalar en Chrome",
       secondaryCta: "Descargar para Firefox",
       browserAvailability: "Disponible para Chrome y Firefox",
@@ -150,19 +150,19 @@ export const landingContent: Record<Locale, LandingContent> = {
     answer: {
       eyebrow: "Respuesta rápida",
       title: "¿Qué es Frame Notes?",
-      body: "Frame Notes es una extensión gratuita y de código abierto para Chrome y Firefox que permite marcar instantes o rangos al frame en HyperFrames Studio, escribir o dictar notas y entregarlas a un agente de IA como review-notes.md y review-notes.json. Las notas permanecen en el dispositivo y no requieren cuenta.",
+      body: "Frame Notes es una extensión gratuita y de código abierto para Chrome y Firefox que permite marcar instantes o rangos al frame en HyperFrames Studio o en videos locales, escribir o dictar notas y entregarlas a un agente de IA como review-notes.md y review-notes.json. Las notas se guardan en el navegador, se sincronizan con el proyecto de Studio o se descargan junto al video.",
       facts: [
         { label: "Coste", value: "Gratis · Apache 2.0" },
         { label: "Instalación", value: "Chrome Web Store o ZIP/XPI" },
         { label: "Privacidad", value: "Sin cuentas, analítica ni nube" },
-        { label: "Salida", value: "Markdown + JSON en el proyecto" },
+        { label: "Salida", value: "Markdown + JSON sincronizados o descargables" },
       ],
     },
     audience: {
       eyebrow: "Para quién",
-      title: "Para editores que revisan videos largos con un agente de IA.",
-      body: "Cuando un cambio depende del cuadro exacto, un comentario como «arregla esto» no basta. Deja la marca en el tiempo de composición, añade una nota y permite que tu herramienta local lea el contexto.",
-      tag: "HyperFrames Studio en el navegador · proyectos locales",
+      title: "Para editores que revisan composiciones o videos largos con un agente de IA.",
+      body: "Cuando un cambio depende del cuadro exacto, un comentario como «arregla esto» no basta. Deja la marca en la composición o en el video renderizado, añade una nota y permite que tu herramienta local lea el contexto.",
+      tag: "HyperFrames Studio en el navegador · videos locales",
     },
     features: {
       eyebrow: "Hecho para revisar con precisión",
@@ -195,8 +195,8 @@ export const landingContent: Record<Locale, LandingContent> = {
         },
         {
           index: "06",
-          title: "Archivos en la raíz del proyecto",
-          body: "review-notes.json y review-notes.md quedan en el proyecto local para que tus herramientas los lean.",
+          title: "Archivos listos para tu agente",
+          body: "En Studio sincroniza review-notes.json y review-notes.md; en un video local puedes descargarlos junto al archivo.",
         },
         {
           index: "07",
@@ -272,10 +272,10 @@ export const landingContent: Record<Locale, LandingContent> = {
       steps: [
         {
           number: "01",
-          title: "Abre tu proyecto local",
-          body: "Ejecuta npx hyperframes preview y abre el proyecto en HyperFrames Studio. Frame Notes funciona en la vista previa del navegador.",
-          image: "/media/empty-state.png",
-          alt: "Panel de Frame Notes en estado vacío junto a HyperFrames Studio",
+          title: "Abre Studio o un video local",
+          body: "Ejecuta npx hyperframes preview para revisar una composición, o abre el popup de Frame Notes y elige «Revisar un video local» para arrastrar un archivo.",
+          image: "/media/local-video-review.png",
+          alt: "Frame Notes revisando un video local con notas en la línea de tiempo",
         },
         {
           number: "02",
@@ -287,17 +287,17 @@ export const landingContent: Record<Locale, LandingContent> = {
         {
           number: "03",
           title: "Afina el instante",
-          body: "Acerca la línea de tiempo para ver rangos breves en la tira de detalle; puedes ajustar cada borde por un cuadro.",
+          body: "Acerca la línea de tiempo para ver rangos breves; en Studio, la tira de detalle ayuda con cortes subsegundo y puedes ajustar cada borde por un cuadro.",
           image: "/media/detail-strip.png",
           alt: "Detalle de la línea de tiempo con una nota de 0,2 segundos",
         },
       ],
       agentNote:
-        "Al terminar, pulsa «Copiar todo» o deja que tu agente local lea review-notes.md desde la raíz del proyecto.",
+        "Al terminar, pulsa «Copiar todo», deja que tu agente lea review-notes.md desde la raíz del proyecto de Studio o descarga los archivos junto al video local.",
     },
     privacySummary: {
       title: "Tus notas siguen en tu máquina.",
-      body: "Frame Notes no tiene cuentas, analítica ni telemetría. Las notas se guardan en el almacenamiento local de la extensión y se reflejan en los archivos del proyecto de Studio.",
+      body: "Frame Notes no tiene cuentas, analítica ni telemetría. Las notas se guardan en el almacenamiento local de la extensión; en Studio se reflejan en los archivos del proyecto y en video local se exportan manualmente.",
       link: "Lee la política de privacidad",
     },
     faq: {
@@ -305,9 +305,14 @@ export const landingContent: Record<Locale, LandingContent> = {
       title: "Compatibilidad y límites.",
       items: [
         {
+          question: "¿Puedo usar Frame Notes sin HyperFrames?",
+          answer:
+            "Sí. Abre el popup de la extensión, elige «Revisar un video local» y arrastra un archivo de video. Las notas quedan en el navegador y puedes copiarlas o descargarlas como Markdown y JSON.",
+        },
+        {
           question: "¿Funciona con la aplicación de escritorio?",
           answer:
-            "No. Frame Notes funciona con Studio abierto en el navegador desde una vista previa local de HyperFrames, no con la aplicación de escritorio.",
+            "No. Frame Notes funciona con HyperFrames Studio abierto en el navegador o con su propia página de revisión de video local, no dentro de la aplicación de escritorio.",
         },
         {
           question: "¿Qué pasa si cambia la API de archivos de Studio?",
@@ -343,10 +348,10 @@ export const landingContent: Record<Locale, LandingContent> = {
       languageLabel: "Leer en español",
     },
     hero: {
-      eyebrow: "Review notes for HyperFrames Studio",
-      title: "Review every frame, right on the timeline.",
+      eyebrow: "Review notes for HyperFrames and local video",
+      title: "Review every frame, in Studio or local video.",
       description:
-        "Frame Notes is a free, open-source extension for marking moments or ranges in HyperFrames Studio, writing what needs to change, and sharing frame-accurate context with your AI agent.",
+        "Frame Notes is a free, open-source extension for marking frame-accurate moments or ranges in HyperFrames Studio or a local video, writing what needs to change, and sharing context with your AI agent.",
       primaryCta: "Install for Chrome",
       secondaryCta: "Download for Firefox",
       browserAvailability: "Available for Chrome and Firefox",
@@ -357,19 +362,19 @@ export const landingContent: Record<Locale, LandingContent> = {
     answer: {
       eyebrow: "Quick answer",
       title: "What is Frame Notes?",
-      body: "Frame Notes is a free, open-source Chrome and Firefox extension for marking frame-accurate moments or ranges in HyperFrames Studio, typing or dictating notes, and handing them to an AI agent as review-notes.md and review-notes.json. Notes stay on the device and require no account.",
+      body: "Frame Notes is a free, open-source Chrome and Firefox extension for marking frame-accurate moments or ranges in HyperFrames Studio or local videos, typing or dictating notes, and handing them to an AI agent as review-notes.md and review-notes.json. Notes are saved in the browser, synced to the Studio project, or downloaded beside the video.",
       facts: [
         { label: "Cost", value: "Free · Apache 2.0" },
         { label: "Install", value: "Chrome Web Store or ZIP/XPI" },
         { label: "Privacy", value: "No accounts, analytics, or cloud" },
-        { label: "Output", value: "Markdown + JSON in the project" },
+        { label: "Output", value: "Synced or downloadable Markdown + JSON" },
       ],
     },
     audience: {
       eyebrow: "Who it's for",
-      title: "For editors reviewing long videos with an AI agent.",
-      body: "When a change depends on an exact frame, “fix this” is not enough. Leave a marker at composition time, add a note, and let your local tools read the context.",
-      tag: "HyperFrames Studio in the browser · local projects",
+      title: "For editors reviewing compositions or long videos with an AI agent.",
+      body: "When a change depends on an exact frame, “fix this” is not enough. Leave a marker in the composition or rendered video, add a note, and let your local tools read the context.",
+      tag: "HyperFrames Studio in the browser · local videos",
     },
     features: {
       eyebrow: "Built for precise review",
@@ -402,8 +407,8 @@ export const landingContent: Record<Locale, LandingContent> = {
         },
         {
           index: "06",
-          title: "Files in the project root",
-          body: "review-notes.json and review-notes.md stay in the local project for your tools to read.",
+          title: "Files ready for your agent",
+          body: "In Studio it syncs review-notes.json and review-notes.md; for a local video you can download them beside the file.",
         },
         {
           index: "07",
@@ -481,10 +486,10 @@ export const landingContent: Record<Locale, LandingContent> = {
       steps: [
         {
           number: "01",
-          title: "Open your local project",
-          body: "Run npx hyperframes preview and open the project in HyperFrames Studio. Frame Notes works in the local browser preview.",
-          image: "/media/empty-state.png",
-          alt: "Frame Notes empty state beside HyperFrames Studio",
+          title: "Open Studio or a local video",
+          body: "Run npx hyperframes preview to review a composition, or open the Frame Notes popup and choose “Review a local video” to drop in a file.",
+          image: "/media/local-video-review.png",
+          alt: "Frame Notes reviewing a local video with notes on the timeline",
         },
         {
           number: "02",
@@ -496,17 +501,17 @@ export const landingContent: Record<Locale, LandingContent> = {
         {
           number: "03",
           title: "Fine-tune the moment",
-          body: "Zoom the timeline to see short ranges in the detail strip; adjust either edge by a single frame.",
+          body: "Zoom the timeline to see short ranges; in Studio, the detail strip helps with sub-second cuts and either edge can be adjusted by one frame.",
           image: "/media/detail-strip.png",
           alt: "Timeline detail view with a 0.2-second note",
         },
       ],
       agentNote:
-        "When you're done, click Copy all or let your local agent read review-notes.md from the project root.",
+        "When you're done, click Copy all, let your agent read review-notes.md from the Studio project root, or download the files beside the local video.",
     },
     privacySummary: {
       title: "Your notes stay on your machine.",
-      body: "Frame Notes has no accounts, analytics, or telemetry. Notes are saved in the extension's local storage and mirrored to Studio project files.",
+      body: "Frame Notes has no accounts, analytics, or telemetry. Notes are saved in the extension's local storage; in Studio they are mirrored to project files and for local video they are exported manually.",
       link: "Read the privacy policy",
     },
     faq: {
@@ -514,9 +519,14 @@ export const landingContent: Record<Locale, LandingContent> = {
       title: "Compatibility and limits.",
       items: [
         {
+          question: "Can I use Frame Notes without HyperFrames?",
+          answer:
+            "Yes. Open the extension popup, choose “Review a local video”, and drop in a video file. Notes stay in the browser and can be copied or downloaded as Markdown and JSON.",
+        },
+        {
           question: "Does it work with the desktop app?",
           answer:
-            "No. Frame Notes works with Studio in the browser from a local HyperFrames preview, not the desktop app.",
+            "No. Frame Notes works with HyperFrames Studio in the browser or with its own local-video review page, not inside the desktop app.",
         },
         {
           question: "What if Studio's file API changes?",
@@ -546,14 +556,14 @@ export const landingContent: Record<Locale, LandingContent> = {
 
 export const seoMetadata: Record<Locale, { title: string; description: string }> = {
   es: {
-    title: "Frame Notes: notas al frame para HyperFrames en Chrome",
+    title: "Frame Notes: notas al frame para HyperFrames y video local",
     description:
-      "Extensión gratuita y de código abierto para Chrome y Firefox: marca rangos de tiempo al frame en HyperFrames Studio, escribe o dicta notas y compártelas con tu agente de IA en review-notes.md y .json. Todo queda en tu equipo.",
+      "Extensión gratuita y de código abierto para Chrome y Firefox: marca rangos al frame en HyperFrames Studio o videos locales, escribe o dicta notas y compártelas con tu agente de IA en review-notes.md y .json.",
   },
   en: {
-    title: "Frame Notes: HyperFrames notes for Chrome & Firefox",
+    title: "Frame Notes: HyperFrames & local video notes",
     description:
-      "Free, open-source Chrome and Firefox extension: mark frame-accurate time ranges in HyperFrames Studio, type or dictate notes, and hand them to your AI agent as review-notes.md and .json. Everything stays on your machine.",
+      "Free, open-source Chrome and Firefox extension: mark frame-accurate time ranges in HyperFrames Studio or local videos, type or dictate notes, and hand them to your AI agent as review-notes.md and .json.",
   },
 };
 
