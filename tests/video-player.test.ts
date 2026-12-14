@@ -131,7 +131,7 @@ describe("video player adapter", () => {
     adapter.dispose();
   });
 
-  it("ignores frame-rate samples collected away from normal playback speed", () => {
+  it("ignores frame-rate samples from accelerated playback but keeps slowed playback", () => {
     stubAnimationFrames();
     const video = new FrameCallbackVideo();
     const onMediaTimeDelta = vi.fn();
@@ -146,16 +146,17 @@ describe("video player adapter", () => {
     void video.play();
     video.emitFrame(0, 1);
     video.emitFrame(frameDuration, 2);
+    video.playbackRate = 0.5;
+    video.emitFrame(frameDuration * 2, 3);
     video.playbackRate = 2;
-    video.emitFrame(frameDuration * 3, 3);
-    video.emitFrame(frameDuration * 5, 4);
-    video.playbackRate = 1;
+    video.emitFrame(frameDuration * 4, 4);
     video.emitFrame(frameDuration * 6, 5);
+    video.playbackRate = 0.5;
     video.emitFrame(frameDuration * 7, 6);
+    video.emitFrame(frameDuration * 8, 7);
 
-    expect(onMediaTimeDelta).toHaveBeenCalledTimes(2);
-    expect(onMediaTimeDelta).toHaveBeenNthCalledWith(1, frameDuration);
-    expect(onMediaTimeDelta.mock.calls[1][0]).toBeCloseTo(frameDuration);
+    expect(onMediaTimeDelta).toHaveBeenCalledTimes(3);
+    for (const call of onMediaTimeDelta.mock.calls) expect(call[0]).toBeCloseTo(frameDuration);
     adapter.dispose();
   });
 });

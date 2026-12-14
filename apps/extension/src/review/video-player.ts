@@ -93,7 +93,7 @@ export function createVideoPlayerAdapter(
       videoFrameCallback = video.requestVideoFrameCallback((_, metadata) => {
         videoFrameCallback = null;
         if (disposed) return;
-        const canEstimateFrameRate = video.playbackRate === 1;
+        const canEstimateFrameRate = video.playbackRate <= 1;
         if (
           canEstimateFrameRate &&
           previousFrame &&
