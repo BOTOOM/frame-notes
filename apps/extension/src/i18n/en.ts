@@ -65,7 +65,7 @@ export const en = {
   narrowDetail: "Narrow detail window",
   now: "Now",
   oldestFirst: "Start to end",
-  resizePanel: "Drag to resize · double-click to reset",
+  resizePanel: "Drag to resize width and height · double-click to reset",
   resizePanelHint: "Arrow keys resize · Enter resets",
   removeEnd: "Remove end",
   reviewAutoFps: "Auto ({fps} fps)",

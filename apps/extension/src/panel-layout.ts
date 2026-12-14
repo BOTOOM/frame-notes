@@ -1,4 +1,6 @@
 export const minListHeight = 96;
+export const defaultPanelWidth = 356;
+export const minPanelWidth = 280;
 
 export function clampListHeight(height: number, available: number): number {
   if (available < minListHeight) return Math.max(0, Math.round(available));
@@ -6,11 +8,21 @@ export function clampListHeight(height: number, available: number): number {
   return Math.round(Math.max(minListHeight, Math.min(height, available)));
 }
 
+export function clampPanelWidth(width: number, available: number): number {
+  if (available < minPanelWidth) return Math.max(0, Math.round(available));
+
+  return Math.round(Math.max(minPanelWidth, Math.min(width, available)));
+}
+
 export type ResizeKeyAction =
   | "resize-up"
   | "resize-up-fast"
   | "resize-down"
   | "resize-down-fast"
+  | "resize-left"
+  | "resize-left-fast"
+  | "resize-right"
+  | "resize-right-fast"
   | "resize-min"
   | "resize-max"
   | "resize-reset";
@@ -30,6 +42,10 @@ export function resizeActionForKey(event: ResizeKeyboardEvent): ResizeKeyAction 
       return event.shiftKey ? "resize-up-fast" : "resize-up";
     case "ArrowDown":
       return event.shiftKey ? "resize-down-fast" : "resize-down";
+    case "ArrowLeft":
+      return event.shiftKey ? "resize-left-fast" : "resize-left";
+    case "ArrowRight":
+      return event.shiftKey ? "resize-right-fast" : "resize-right";
     case "Home":
       return "resize-min";
     case "End":
@@ -47,6 +63,10 @@ export function isResizeKeyAction(action: string): action is ResizeKeyAction {
     case "resize-up-fast":
     case "resize-down":
     case "resize-down-fast":
+    case "resize-left":
+    case "resize-left-fast":
+    case "resize-right":
+    case "resize-right-fast":
     case "resize-min":
     case "resize-max":
     case "resize-reset":

@@ -170,8 +170,10 @@
 
 .fn-toolbar-actions {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
 }
 
@@ -348,9 +350,10 @@
 .fn-toolbar {
   display: flex;
   min-height: 52px;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 10px 14px;
 }
 
@@ -507,7 +510,7 @@
   display: flex;
   min-height: 25px;
   min-width: 0;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 5px;
 }
@@ -595,7 +598,7 @@
 
 .fn-time-fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   gap: 8px;
   margin-bottom: 9px;
 }
@@ -688,8 +691,10 @@
 
 .fn-detail-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 4px;
   color: var(--fn-muted);
   font-family: var(--fn-mono);
   font-size: 10px;
@@ -1043,27 +1048,27 @@
   z-index: 1;
   right: 0;
   bottom: 0;
-  left: 0;
-  height: 8px;
-  cursor: ns-resize;
+  width: 20px;
+  height: 20px;
+  cursor: nwse-resize;
   touch-action: none;
 }
 
 .fn-resize-handle::after {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 32px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--fn-border);
+  right: 4px;
+  bottom: 4px;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid var(--fn-border);
+  border-bottom: 2px solid var(--fn-border);
+  border-radius: 1px;
   content: "";
-  transform: translate(-50%, -50%);
 }
 
 .fn-resize-handle:hover::after,
 .fn-resize-handle--active::after {
-  background: var(--fn-accent);
+  border-color: var(--fn-accent);
 }
 
 .fn-resize-handle:focus-visible {
