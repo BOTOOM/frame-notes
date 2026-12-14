@@ -29,7 +29,11 @@ import { NotePanel, type PanelAction, type PanelActionRef } from "../../src/pane
 import { type ReviewExportExtension, reviewExportName } from "../../src/review/export-name";
 import { estimateFps, REVIEW_FRAME_RATES } from "../../src/review/fps";
 import { ReviewTimeline } from "../../src/review/review-timeline";
-import { createVideoPlayerAdapter, type VideoPlayerAdapter } from "../../src/review/video-player";
+import {
+  createVideoPlayerAdapter,
+  REVIEW_PLAYBACK_RATES,
+  type VideoPlayerAdapter,
+} from "../../src/review/video-player";
 import { NoteSession, type SessionState } from "../../src/session";
 import { handlePanelKeyboardEvent, isInteractiveShortcutTarget } from "../../src/shortcuts";
 import { nudgeFrames } from "../../src/timeline-math";
@@ -109,6 +113,7 @@ function ReviewPage() {
   const [session, setSession] = useState<NoteSession | null>(null);
   const [autoFps, setAutoFps] = useState(30);
   const [manualFps, setManualFps] = useState<number | null>(null);
+  const [playbackRate, setPlaybackRate] = useState(1);
   const [error, setError] = useState("");
   const [dragActive, setDragActive] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -230,6 +235,12 @@ function ReviewPage() {
     if (fps > 0) adapterRef.current?.refresh();
   }, [fps]);
 
+  useEffect(() => {
+    if (!videoUrl) return;
+    const video = videoRef.current;
+    if (video) video.playbackRate = playbackRate;
+  }, [playbackRate, videoUrl]);
+
   useEffect(
     () => () => {
       adapterRef.current?.dispose();
@@ -319,6 +330,11 @@ function ReviewPage() {
     if (!key) return;
     if (next === null) void storage.removeItem(key).catch(() => undefined);
     else void storage.setItem(key, next).catch(() => undefined);
+  };
+
+  const choosePlaybackRate = (value: string) => {
+    const next = Number(value);
+    if (REVIEW_PLAYBACK_RATES.some((rate) => rate === next)) setPlaybackRate(next);
   };
 
   const copyAll = async () => {
@@ -540,7 +556,20 @@ function ReviewPage() {
                 </span>
               )}
             </div>
-            <label className="review-fps-select">
+            <label className="review-transport-select">
+              <span>{t("reviewPlaybackSpeed", locale)}</span>
+              <select
+                value={String(playbackRate)}
+                onChange={(event) => choosePlaybackRate(event.currentTarget.value)}
+              >
+                {REVIEW_PLAYBACK_RATES.map((rate) => (
+                  <option value={rate} key={rate}>
+                    {rate}x
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="review-transport-select">
               <span>{t("reviewFps", locale)}</span>
               <select
                 value={manualFps === null ? "auto" : String(manualFps)}

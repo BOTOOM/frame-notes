@@ -7,7 +7,7 @@ import {
   timelineTickInterval,
   visibleTimelineWindow,
 } from "../apps/extension/src/review/timeline-math";
-import { snapTime } from "../apps/extension/src/review/video-player";
+import { REVIEW_PLAYBACK_RATES, snapTime } from "../apps/extension/src/review/video-player";
 
 describe("video frame-rate estimation", () => {
   it("estimates jittered 30 fps media", () => {
@@ -30,6 +30,10 @@ describe("video frame-rate estimation", () => {
 });
 
 describe("local review helpers", () => {
+  it("offers the supported playback speeds", () => {
+    expect(REVIEW_PLAYBACK_RATES).toEqual([0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]);
+  });
+
   it("builds safe Markdown and JSON export names", () => {
     expect(reviewExportName("capture", "md")).toBe("capture.review-notes.md");
     expect(reviewExportName("screen.capture.final.mp4", "json")).toBe(

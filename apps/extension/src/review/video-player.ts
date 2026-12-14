@@ -1,5 +1,7 @@
 import type { LoopingRange, NoteSession, PlayerCommand, PlayerCommandValue } from "../session";
 
+export const REVIEW_PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
+
 export interface VideoPlayerAdapter {
   command: (command: PlayerCommand, value?: PlayerCommandValue) => void;
   refresh: () => void;
@@ -91,17 +93,21 @@ export function createVideoPlayerAdapter(
       videoFrameCallback = video.requestVideoFrameCallback((_, metadata) => {
         videoFrameCallback = null;
         if (disposed) return;
+        const canEstimateFrameRate = video.playbackRate <= 1;
         if (
+          canEstimateFrameRate &&
           previousFrame &&
           metadata.presentedFrames === previousFrame.presentedFrames + 1 &&
           metadata.mediaTime > previousFrame.mediaTime
         ) {
           onMediaTimeDelta?.(metadata.mediaTime - previousFrame.mediaTime);
         }
-        previousFrame = {
-          mediaTime: metadata.mediaTime,
-          presentedFrames: metadata.presentedFrames,
-        };
+        previousFrame = canEstimateFrameRate
+          ? {
+              mediaTime: metadata.mediaTime,
+              presentedFrames: metadata.presentedFrames,
+            }
+          : null;
         schedulePublish();
         requestFrame();
       });

@@ -55,8 +55,11 @@ import {
 import { NoteTooltip } from "./note-tooltip";
 import {
   clampListHeight,
+  clampPanelWidth,
+  defaultPanelWidth,
   isResizeKeyAction,
   minListHeight,
+  minPanelWidth,
   type ResizeKeyAction,
   resizeActionForKey,
 } from "./panel-layout";
@@ -112,6 +115,7 @@ interface PanelPreferences {
   minimized: boolean;
   sortOrder: SortOrder;
   listHeight?: number;
+  width?: number;
   liveFollow?: boolean;
 }
 
@@ -122,8 +126,11 @@ interface MarkerRect {
   height: number;
 }
 
-const panelWidth = 356;
 const panelMargin = 12;
+
+function maxPanelWidth() {
+  return window.innerWidth - panelMargin * 2;
+}
 
 function clampPosition(left: number, top: number, width: number, height: number) {
   return {
@@ -202,11 +209,13 @@ export function NotePanel({
   const [fields, setFields] = useState<EditFields | null>(null);
   const [invalidTime, setInvalidTime] = useState(false);
   const [position, setPosition] = useState(() => ({
-    left: Math.max(panelMargin, window.innerWidth - panelWidth - 20),
+    left: Math.max(panelMargin, window.innerWidth - defaultPanelWidth - 20),
     top: 64,
   }));
   const [minimized, setMinimized] = useState(false);
   const [listHeight, setListHeight] = useState<number | null>(null);
+  const [preferredPanelWidth, setPreferredPanelWidth] = useState(defaultPanelWidth);
+  const panelWidth = clampPanelWidth(preferredPanelWidth, maxPanelWidth());
   const [, setResizeValuesRevision] = useState(0);
   const [isResizing, setIsResizing] = useState(false);
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
@@ -231,10 +240,15 @@ export function NotePanel({
   const selectionRef = useRef<{ start: number; end: number } | null>(null);
   const dragRef = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const resizeRef = useRef<{
+    startX: number;
     startY: number;
+    startWidth: number;
     startHeight: number;
-    height: number;
+    width: number;
+    height: number | null;
+    heightWasCustom: boolean;
     chrome: number;
+    panelHeight: number;
   } | null>(null);
   const lastEditedId = useRef<string | null>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
@@ -301,12 +315,19 @@ export function NotePanel({
           saved.listHeight > 0
             ? saved.listHeight
             : null;
+        const savedWidth =
+          typeof saved.width === "number" && Number.isFinite(saved.width) && saved.width > 0
+            ? saved.width
+            : null;
+        const nextPanelWidth = savedWidth ?? defaultPanelWidth;
+        const effectivePanelWidth = clampPanelWidth(nextPanelWidth, maxPanelWidth());
         setListHeight(savedListHeight);
+        setPreferredPanelWidth(nextPanelWidth);
         setPosition(
           clampPosition(
             saved.left,
             saved.top,
-            saved.minimized ? 170 : panelWidth,
+            saved.minimized ? 170 : effectivePanelWidth,
             panelRef.current?.offsetHeight ?? 500,
           ),
         );
@@ -398,12 +419,14 @@ export function NotePanel({
     nextSortOrder = sortOrder,
     nextListHeight: number | null = listHeight,
     nextLiveFollow = liveFollow,
+    nextPanelWidth = preferredPanelWidth,
   ) => {
     const saved: PanelPreferences = {
       ...nextPosition,
       minimized: nextMinimized,
       sortOrder: nextSortOrder,
       liveFollow: nextLiveFollow,
+      width: nextPanelWidth,
     };
     if (nextListHeight !== null) saved.listHeight = nextListHeight;
     void storage.setItem(storageKey, saved).catch(() => undefined);
@@ -426,16 +449,48 @@ export function NotePanel({
     };
   };
 
-  const resetListHeight = () => {
+  const getPanelWidthResizeValues = () => {
+    const available = maxPanelWidth();
+    return {
+      available,
+      min: clampPanelWidth(minPanelWidth, available),
+      max: clampPanelWidth(available, available),
+      now: panelWidth,
+    };
+  };
+
+  const resetPanelSize = () => {
     resizeRef.current = null;
     setIsResizing(false);
     setListHeight(null);
-    persistPreferences(position, minimized, sortOrder, null);
+    setPreferredPanelWidth(defaultPanelWidth);
+    persistPreferences(position, minimized, sortOrder, null, liveFollow, defaultPanelWidth);
   };
 
   const applyResizeKeyboardAction = (action: ResizeKeyAction) => {
     if (action === "resize-reset") {
-      resetListHeight();
+      resetPanelSize();
+      return;
+    }
+    if (
+      action === "resize-left" ||
+      action === "resize-left-fast" ||
+      action === "resize-right" ||
+      action === "resize-right-fast"
+    ) {
+      const direction = action === "resize-left" || action === "resize-left-fast" ? -1 : 1;
+      const step = action === "resize-left-fast" || action === "resize-right-fast" ? 64 : 16;
+      const width = clampPanelWidth(panelWidth + direction * step, maxPanelWidth());
+      setPreferredPanelWidth(width);
+      setPosition((current) =>
+        clampPosition(
+          current.left,
+          current.top,
+          width,
+          panelRef.current?.getBoundingClientRect().height ?? 500,
+        ),
+      );
+      persistPreferences(position, minimized, sortOrder, listHeight, liveFollow, width);
       return;
     }
     const values = getListResizeValues();
@@ -747,16 +802,22 @@ export function NotePanel({
     dragRef.current = null;
   };
 
-  const updateListHeight = (clientY: number): number | null => {
+  const updatePanelSize = (clientX: number, clientY: number) => {
     const resize = resizeRef.current;
     if (!resize) return null;
-    const height = clampListHeight(
+    const measuredHeight = clampListHeight(
       resize.startHeight + clientY - resize.startY,
       getAvailableListHeight(resize.chrome),
     );
+    const height =
+      resize.heightWasCustom || measuredHeight !== resize.startHeight ? measuredHeight : null;
+    const width = clampPanelWidth(resize.startWidth + clientX - resize.startX, maxPanelWidth());
     resize.height = height;
+    resize.width = width;
     setListHeight(height);
-    return height;
+    setPreferredPanelWidth(width);
+    setPosition((current) => clampPosition(current.left, current.top, width, resize.panelHeight));
+    return { height, width };
   };
 
   const handleResizePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -765,11 +826,18 @@ export function NotePanel({
     const panelBounds = panelRef.current?.getBoundingClientRect();
     const listBounds = notesListRef.current?.getBoundingClientRect();
     if (!panelBounds || !listBounds) return;
+    const chrome = panelBounds.height - listBounds.height;
+    const startHeight = clampListHeight(listBounds.height, getAvailableListHeight(chrome));
     resizeRef.current = {
+      startX: event.clientX,
       startY: event.clientY,
-      startHeight: listBounds.height,
-      height: listBounds.height,
-      chrome: panelBounds.height - listBounds.height,
+      startWidth: panelBounds.width,
+      startHeight,
+      width: panelBounds.width,
+      height: listHeight === null ? null : startHeight,
+      heightWasCustom: listHeight !== null,
+      chrome,
+      panelHeight: panelBounds.height,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
     setIsResizing(true);
@@ -779,7 +847,7 @@ export function NotePanel({
     if (!resizeRef.current) return;
     event.stopPropagation();
     event.preventDefault();
-    updateListHeight(event.clientY);
+    updatePanelSize(event.clientX, event.clientY);
   };
 
   const handleResizePointerUp = (event: PointerEvent<HTMLDivElement>) => {
@@ -787,13 +855,16 @@ export function NotePanel({
     if (!resize) return;
     event.stopPropagation();
     event.preventDefault();
-    const height = updateListHeight(event.clientY) ?? resize.height;
+    const size = updatePanelSize(event.clientX, event.clientY) ?? {
+      height: resize.height,
+      width: resize.width,
+    };
     resizeRef.current = null;
     setIsResizing(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    persistPreferences(position, minimized, sortOrder, height);
+    persistPreferences(position, minimized, sortOrder, size.height, liveFollow, size.width);
   };
 
   const handleResizePointerCancel = (event: PointerEvent<HTMLDivElement>) => {
@@ -803,11 +874,12 @@ export function NotePanel({
     event.preventDefault();
     resizeRef.current = null;
     setListHeight(resize.height);
+    setPreferredPanelWidth(resize.width);
     setIsResizing(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    persistPreferences(position, minimized, sortOrder, resize.height);
+    persistPreferences(position, minimized, sortOrder, resize.height, liveFollow, resize.width);
   };
 
   const editingNote = fields !== null;
@@ -841,6 +913,7 @@ export function NotePanel({
         ? t("savedInBrowser", locale)
         : syncLabel;
   const resizeValues = getListResizeValues();
+  const widthResizeValues = getPanelWidthResizeValues();
 
   return (
     <div className="fn-layer">
@@ -857,6 +930,7 @@ export function NotePanel({
         style={{
           left: position.left,
           top: position.top,
+          width: minimized ? undefined : panelWidth,
         }}
         aria-label={t("appName", locale)}
       >
@@ -1306,6 +1380,7 @@ export function NotePanel({
             aria-valuemin={resizeValues?.min ?? minListHeight}
             aria-valuemax={resizeValues?.max ?? minListHeight}
             aria-valuenow={resizeValues?.now ?? minListHeight}
+            aria-valuetext={`${widthResizeValues.now} × ${resizeValues?.now ?? minListHeight} px`}
             title={`${t("resizePanel", locale)} · ${t("resizePanelHint", locale)}`}
             onKeyDown={(event) => {
               const action = resizeActionForKey(event);
@@ -1321,7 +1396,7 @@ export function NotePanel({
             onDoubleClick={(event) => {
               event.stopPropagation();
               event.preventDefault();
-              resetListHeight();
+              resetPanelSize();
             }}
           />
         )}
