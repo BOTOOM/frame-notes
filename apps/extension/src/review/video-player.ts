@@ -93,17 +93,21 @@ export function createVideoPlayerAdapter(
       videoFrameCallback = video.requestVideoFrameCallback((_, metadata) => {
         videoFrameCallback = null;
         if (disposed) return;
+        const canEstimateFrameRate = video.playbackRate === 1;
         if (
+          canEstimateFrameRate &&
           previousFrame &&
           metadata.presentedFrames === previousFrame.presentedFrames + 1 &&
           metadata.mediaTime > previousFrame.mediaTime
         ) {
           onMediaTimeDelta?.(metadata.mediaTime - previousFrame.mediaTime);
         }
-        previousFrame = {
-          mediaTime: metadata.mediaTime,
-          presentedFrames: metadata.presentedFrames,
-        };
+        previousFrame = canEstimateFrameRate
+          ? {
+              mediaTime: metadata.mediaTime,
+              presentedFrames: metadata.presentedFrames,
+            }
+          : null;
         schedulePublish();
         requestFrame();
       });

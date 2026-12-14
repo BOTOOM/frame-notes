@@ -2,6 +2,27 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createVideoPlayerAdapter } from "../apps/extension/src/review/video-player";
 import type { NoteSession } from "../apps/extension/src/session";
 
+function stubAnimationFrames() {
+  let nextFrameId = 0;
+  const frames = new Map<number, FrameRequestCallback>();
+  vi.stubGlobal("window", {
+    requestAnimationFrame(callback: FrameRequestCallback) {
+      const id = ++nextFrameId;
+      frames.set(id, callback);
+      return id;
+    },
+    cancelAnimationFrame(id: number) {
+      frames.delete(id);
+    },
+  });
+
+  return () => {
+    const pendingFrames = [...frames.entries()];
+    frames.clear();
+    for (const [, callback] of pendingFrames) callback(0);
+  };
+}
+
 class FakeVideo {
   duration = 10;
   paused = false;
@@ -49,30 +70,41 @@ class FakeVideo {
   }
 }
 
+class FrameCallbackVideo extends FakeVideo {
+  playbackRate = 1;
+  private frameCallback: VideoFrameRequestCallback | null = null;
+  private nextFrameCallbackId = 0;
+
+  requestVideoFrameCallback(callback: VideoFrameRequestCallback): number {
+    this.frameCallback = callback;
+    return ++this.nextFrameCallbackId;
+  }
+
+  cancelVideoFrameCallback(): void {
+    this.frameCallback = null;
+  }
+
+  emitFrame(mediaTime: number, presentedFrames: number): void {
+    const callback = this.frameCallback;
+    this.frameCallback = null;
+    callback?.(0, {
+      expectedDisplayTime: 0,
+      height: 0,
+      mediaTime,
+      presentationTime: 0,
+      presentedFrames,
+      width: 0,
+    });
+  }
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
 describe("video player adapter", () => {
   it("snaps paused time and publishes the snapped value before seeking completes", () => {
-    let nextFrameId = 0;
-    const frames = new Map<number, FrameRequestCallback>();
-    vi.stubGlobal("window", {
-      requestAnimationFrame(callback: FrameRequestCallback) {
-        const id = ++nextFrameId;
-        frames.set(id, callback);
-        return id;
-      },
-      cancelAnimationFrame(id: number) {
-        frames.delete(id);
-      },
-    });
-
-    const flushAnimationFrame = () => {
-      const pendingFrames = [...frames.entries()];
-      frames.clear();
-      for (const [, callback] of pendingFrames) callback(0);
-    };
+    const flushAnimationFrame = stubAnimationFrames();
     const video = new FakeVideo();
     const setPlayerState = vi.fn();
     const session = { setPlayerState } as unknown as NoteSession;
@@ -96,6 +128,34 @@ describe("video player adapter", () => {
       expect.objectContaining({ currentTime: 1.32, paused: true }),
     );
 
+    adapter.dispose();
+  });
+
+  it("ignores frame-rate samples collected away from normal playback speed", () => {
+    stubAnimationFrames();
+    const video = new FrameCallbackVideo();
+    const onMediaTimeDelta = vi.fn();
+    const adapter = createVideoPlayerAdapter(
+      video as unknown as HTMLVideoElement,
+      { setPlayerState: vi.fn() } as unknown as NoteSession,
+      () => 60,
+      onMediaTimeDelta,
+    );
+    const frameDuration = 1 / 60;
+
+    void video.play();
+    video.emitFrame(0, 1);
+    video.emitFrame(frameDuration, 2);
+    video.playbackRate = 2;
+    video.emitFrame(frameDuration * 3, 3);
+    video.emitFrame(frameDuration * 5, 4);
+    video.playbackRate = 1;
+    video.emitFrame(frameDuration * 6, 5);
+    video.emitFrame(frameDuration * 7, 6);
+
+    expect(onMediaTimeDelta).toHaveBeenCalledTimes(2);
+    expect(onMediaTimeDelta).toHaveBeenNthCalledWith(1, frameDuration);
+    expect(onMediaTimeDelta.mock.calls[1][0]).toBeCloseTo(frameDuration);
     adapter.dispose();
   });
 });
