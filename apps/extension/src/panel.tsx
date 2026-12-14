@@ -316,16 +316,17 @@ export function NotePanel({
             : null;
         const savedWidth =
           typeof saved.width === "number" && Number.isFinite(saved.width) && saved.width > 0
-            ? clampPanelWidth(saved.width, maxPanelWidth())
+            ? saved.width
             : null;
         const nextPanelWidth = savedWidth ?? defaultPanelWidth;
+        const effectivePanelWidth = clampPanelWidth(nextPanelWidth, maxPanelWidth());
         setListHeight(savedListHeight);
         setPreferredPanelWidth(nextPanelWidth);
         setPosition(
           clampPosition(
             saved.left,
             saved.top,
-            saved.minimized ? 170 : nextPanelWidth,
+            saved.minimized ? 170 : effectivePanelWidth,
             panelRef.current?.offsetHeight ?? 500,
           ),
         );
