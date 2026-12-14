@@ -87,6 +87,7 @@ export const en = {
   reviewOpenVideo: "Review a local video",
   reviewPause: "Pause",
   reviewPlay: "Play",
+  reviewPlaybackSpeed: "Speed",
   reviewSaveHint: "Save them next to the video and ask your agent to read them.",
   reviewTimeline: "Timeline",
   reviewTitle: "Local video review",

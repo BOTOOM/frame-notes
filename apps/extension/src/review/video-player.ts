@@ -1,5 +1,7 @@
 import type { LoopingRange, NoteSession, PlayerCommand, PlayerCommandValue } from "../session";
 
+export const REVIEW_PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
+
 export interface VideoPlayerAdapter {
   command: (command: PlayerCommand, value?: PlayerCommandValue) => void;
   refresh: () => void;

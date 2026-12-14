@@ -91,6 +91,7 @@ export const es: Messages = {
   reviewOpenVideo: "Revisar un video local",
   reviewPause: "Pausar",
   reviewPlay: "Reproducir",
+  reviewPlaybackSpeed: "Velocidad",
   reviewSaveHint: "Guárdalas junto al video y pide a tu agente que las lea.",
   reviewTimeline: "Línea de tiempo",
   reviewTitle: "Revisión de video local",

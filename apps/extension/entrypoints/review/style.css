@@ -272,7 +272,7 @@ button:disabled {
   color: var(--review-accent);
 }
 
-.review-fps-select {
+.review-transport-select {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -280,7 +280,7 @@ button:disabled {
   font-size: 12px;
 }
 
-.review-fps-select select {
+.review-transport-select select {
   min-height: 34px;
   padding: 0 8px;
   border: 1px solid var(--review-border);
