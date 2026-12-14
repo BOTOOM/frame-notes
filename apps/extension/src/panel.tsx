@@ -245,7 +245,8 @@ export function NotePanel({
     startWidth: number;
     startHeight: number;
     width: number;
-    height: number;
+    height: number | null;
+    heightWasCustom: boolean;
     chrome: number;
     panelHeight: number;
   } | null>(null);
@@ -804,10 +805,12 @@ export function NotePanel({
   const updatePanelSize = (clientX: number, clientY: number) => {
     const resize = resizeRef.current;
     if (!resize) return null;
-    const height = clampListHeight(
+    const measuredHeight = clampListHeight(
       resize.startHeight + clientY - resize.startY,
       getAvailableListHeight(resize.chrome),
     );
+    const height =
+      resize.heightWasCustom || measuredHeight !== resize.startHeight ? measuredHeight : null;
     const width = clampPanelWidth(resize.startWidth + clientX - resize.startX, maxPanelWidth());
     resize.height = height;
     resize.width = width;
@@ -823,14 +826,17 @@ export function NotePanel({
     const panelBounds = panelRef.current?.getBoundingClientRect();
     const listBounds = notesListRef.current?.getBoundingClientRect();
     if (!panelBounds || !listBounds) return;
+    const chrome = panelBounds.height - listBounds.height;
+    const startHeight = clampListHeight(listBounds.height, getAvailableListHeight(chrome));
     resizeRef.current = {
       startX: event.clientX,
       startY: event.clientY,
       startWidth: panelBounds.width,
-      startHeight: listBounds.height,
+      startHeight,
       width: panelBounds.width,
-      height: listBounds.height,
-      chrome: panelBounds.height - listBounds.height,
+      height: listHeight === null ? null : startHeight,
+      heightWasCustom: listHeight !== null,
+      chrome,
       panelHeight: panelBounds.height,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
